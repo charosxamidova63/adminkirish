@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSORIKA - Sun'iy intellekt online akademiyasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ===== LOGIN MODAL OVERLAY ===== */
+        .login-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            animation: overlayFadeIn 0.25s ease;
+        }
+
+        .login-overlay.active {
+            display: flex;
+        }
+
+        @keyframes overlayFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        /* ===== LOGIN CARD ===== */
+        .login-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            margin: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 44px 40px 40px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0,212,255,0.08);
+            animation: cardSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        @keyframes cardSlideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Decorative glow behind card */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-card > * { position: relative; z-index: 1; }
+
+        /* Close button */
+        .login-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+        .login-close:hover {
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Header */
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo-wrap {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 30px rgba(0,212,255,0.35);
+        }
+
+        .login-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .login-subtitle {
+            font-size: 13px;
+            color: var(--text2);
+            font-weight: 400;
+        }
+
+        /* Input group */
+        .login-field {
+            margin-bottom: 16px;
+        }
+
+        .login-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .login-input-wrap {
+            position: relative;
+        }
+
+        .login-input-wrap .material-icons {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text2);
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 13px 14px 13px 44px;
+            background: var(--bg2);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s ease;
+            -webkit-appearance: none;
+        }
+
+        .login-input::placeholder {
+            color: var(--text2);
+            opacity: 0.6;
+        }
+
+        .login-input:focus {
+            border-color: #00d4ff;
+            background: var(--bg3);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+        }
+
+        .login-input:focus + .input-icon-after,
+        .login-input-wrap:focus-within .material-icons {
+            color: #00d4ff;
+        }
+
+        /* Password toggle */
+        .pass-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+            padding: 0;
+        }
+        .pass-toggle:hover { color: var(--text); }
+        .pass-toggle .material-icons { font-size: 18px; pointer-events: none; }
+
+        /* Error message */
+        .login-error {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 10px;
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            animation: shakeX 0.4s ease;
+        }
+
+        .login-error.show { display: flex; }
+
+        @keyframes shakeX {
+            0%,100% { transform: translateX(0); }
+            20%      { transform: translateX(-6px); }
+            40%      { transform: translateX(6px); }
+            60%      { transform: translateX(-4px); }
+            80%      { transform: translateX(4px); }
+        }
+
+        /* Submit button */
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .login-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0);
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover::after { background: rgba(255,255,255,0.08); }
+        .login-btn:active { transform: scale(0.98); }
+
+        .login-btn:hover {
+            box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Divider */
+        .login-divider {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text2);
+            margin: 20px 0 0;
+            opacity: 0.6;
+        }
+
+        /* ===== NAV USER STATE ===== */
+        .nav-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-user-avatar {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(0,212,255,0.3);
+        }
+
+        .nav-username {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-logout {
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* ===== WELCOME SCREEN (after login) ===== */
+        .welcome-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 70px;
+            background: var(--bg);
+        }
+
+        .welcome-card {
+            text-align: center;
+            padding: 60px 40px;
+            max-width: 500px;
+        }
+
+        .welcome-emoji {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: bounceIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes bounceIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .welcome-sub {
+            font-size: 15px;
+            color: var(--text2);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <div class="logo-icon">🤖</div>
+                <div>
+                    <div class="logo-text">SENSORIKA</div>
+                    <div class="logo-sub">AI Akademiya</div>
+                </div>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#">Bosh sahifa</a></li>
+                <li>
+                    <a href="#">Kurslar <span class="material-icons arrow" style="font-size:16px">expand_more</span></a>
+                    <div class="dropdown">
+                        <div class="dropdown-grid">
+                            <a href="#">ChatGPT</a><a href="#">Neyrotarmoqlar</a><a href="#">Kasblar bo'yicha</a>
+                            <a href="#">Keyslar</a><a href="#">Vebinarlar</a><a href="#">Master-klasslar</a>
+                            <a href="#">Video blok</a><a href="#">PROMPT-INJINIRING</a><a href="#">Tekst yozish</a>
+                            <a href="#">Rasm yaratish</a><a href="#">Video Yaratish</a><a href="#">Audio Ovoz yozish</a>
+                        </div>
+                        <div class="dropdown-banner"><img src="https://sensorika.academy/templates/academy/images/banner1.png" alt=""></div>
+                    </div>
+                </li>
+                <li>
+                    <a href="#">Neyrotarmoqlar <span class="material-icons arrow" style="font-size:16px">expand_more</span></a>
+                    <div class="dropdown">
+                        <div class="dropdown-grid">
+                            <a href="#">Tekst yozish</a><a href="#">Foto generator</a><a href="#">Video yaratish</a>
+                            <a href="#">Ovoz yozish</a><a href="#">Prezentatsiya</a><a href="#">Sayt yaratish</a>
+                        </div>
+                        <div class="dropdown-banner"><img src="https://sensorika.academy/templates/academy/images/banner1.png" alt=""></div>
+                    </div>
+                </li>
+                <li>
+                    <a href="#">Kasblar <span class="material-icons arrow" style="font-size:16px">expand_more</span></a>
+                    <div class="dropdown">
+                        <div class="dropdown-grid">
+                            <a href="#">O'qituvchilar</a><a href="#">Studentlar</a><a href="#">Rahbarlar</a>
+                            <a href="#">Tadbirkorlar</a><a href="#">Dizaynerlar</a><a href="#">Dasturchilar</a>
+                        </div>
+                        <div class="dropdown-banner"><img src="https://sensorika.academy/templates/academy/images/banner1.png" alt=""></div>
+                    </div>
+                </li>
+                <li><a href="#">Bitiruvchilar</a></li>
+                <li><a href="#">Filiallar</a></li>
+            </ul>
+
+            <!-- Nav Right: shows login/register OR user info -->
+            <div class="nav-right" id="nav-right">
+                <button class="nav-search" aria-label="Qidirish">
+                    <span class="material-icons" style="font-size:18px">search</span>
+                </button>
+                <button class="dark-toggle" id="dark-toggle" aria-label="Dark mode">
+                    <span class="material-icons" id="dark-icon" style="font-size:18px">dark_mode</span>
+                </button>
+                <!-- Auth buttons — hidden when logged in -->
+                <div id="auth-buttons">
+                    <a href="#" class="btn-login" id="open-login-btn">Kirish</a>
+                    <a href="#" class="btn-register">Ro'yxatdan o'tish</a>
+                </div>
+                <!-- User info — shown when logged in -->
+                <div class="nav-user-info" id="user-info" style="display:none;">
+                    <div class="nav-user-avatar" id="user-avatar"></div>
+                    <span class="nav-username" id="nav-username-label"></span>
+                    <button class="btn-logout" id="logout-btn">
+                        <span class="material-icons" style="font-size:14px;vertical-align:-3px">logout</span>
+                        Chiqish
+                    </button>
+                </div>
+                <button class="mobile-btn" id="mobile-btn" aria-label="Menu">
+                    <span class="material-icons" id="hamburger-icon">menu</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MOBILE MENU ===== -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="mobile-nav-list">
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link">Bosh sahifa</a></li>
+            <li class="mobile-nav-item">
+                <div class="mobile-nav-link" onclick="toggleSub(this)">Kurslar <span class="material-icons">expand_more</span></div>
+                <div class="mobile-sub">
+                    <a href="#">ChatGPT</a><a href="#">Neyrotarmoqlar</a><a href="#">Vebinarlar</a>
+                </div>
+            </li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link">Bitiruvchilar</a></li>
+            <li class="mobile-nav-item"><a href="#" class="mobile-nav-link">Filiallar</a></li>
+        </ul>
+        <div style="display:flex; gap:12px; margin-top:24px;">
+            <a href="#" class="btn-login" id="mobile-open-login" style="flex:1; text-align:center; padding:12px;">Kirish</a>
+            <a href="#" class="btn-register" style="flex:1; text-align:center; padding:12px;">Ro'yxatdan o'tish</a>
+        </div>
+    </div>
+
+    <!-- ===== LOGIN MODAL ===== -->
+    <div class="login-overlay" id="login-overlay">
+        <div class="login-card" id="login-card">
+            <button class="login-close" id="login-close" aria-label="Yopish">
+                <span class="material-icons" style="font-size:18px">close</span>
+            </button>
+
+            <div class="login-header">
+                <div class="login-logo-wrap">🤖</div>
+                <div class="login-title">SENSORIKA</div>
+                <div class="login-subtitle">Hisobingizga kiring</div>
+            </div>
+
+            <!-- Error -->
+            <div class="login-error" id="login-error">
+                <span class="material-icons" style="font-size:16px;flex-shrink:0">error_outline</span>
+                Login yoki parol noto'g'ri!
+            </div>
+
+            <!-- Username -->
+            <div class="login-field">
+                <label for="login-username">Foydalanuvchi nomi</label>
+                <div class="login-input-wrap">
+                    <span class="material-icons">person</span>
+                    <input type="text" class="login-input" id="login-username" placeholder="username kiriting..." autocomplete="username">
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="login-field">
+                <label for="login-password">Parol</label>
+                <div class="login-input-wrap">
+                    <span class="material-icons">lock</span>
+                    <input type="password" class="login-input" id="login-password" placeholder="parol kiriting..." autocomplete="current-password">
+                    <button class="pass-toggle" id="pass-toggle" type="button" aria-label="Ko'rish">
+                        <span class="material-icons" id="pass-eye">visibility_off</span>
+                    </button>
+                </div>
+            </div>
+
+            <button class="login-btn" id="login-submit-btn">
+                <span class="material-icons" style="font-size:16px;vertical-align:-3px;margin-right:6px">login</span>
+                Kirish
+            </button>
+
+            <div class="login-divider">Sensorika AI Akademiyasi — 2025</div>
+        </div>
+    </div>
+
+    <!-- ===== PAGE CONTENT ===== -->
+    <div class="welcome-section">
+        <div class="welcome-card" id="welcome-card">
+            <!-- Filled dynamically -->
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // ===== AUTH LOGIC =====
+        const overlay    = document.getElementById('login-overlay');
+        const card       = document.getElementById('login-card');
+        const closeBtn   = document.getElementById('login-close');
+        const submitBtn  = document.getElementById('login-submit-btn');
+        const errorBox   = document.getElementById('login-error');
+        const passInput  = document.getElementById('login-password');
+        const passToggle = document.getElementById('pass-toggle');
+        const passEye    = document.getElementById('pass-eye');
+
+        const authButtons      = document.getElementById('auth-buttons');
+        const userInfoEl       = document.getElementById('user-info');
+        const userAvatarEl     = document.getElementById('user-avatar');
+        const navUsernameLabel = document.getElementById('nav-username-label');
+        const logoutBtn        = document.getElementById('logout-btn');
+
+        const welcomeCard = document.getElementById('welcome-card');
+
+        // Open modal
+        function openLogin() {
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            errorBox.classList.remove('show');
+            document.getElementById('login-username').value = '';
+            passInput.value = '';
+            setTimeout(() => document.getElementById('login-username').focus(), 100);
+        }
+
+        // Close modal
+        function closeLogin() {
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('open-login-btn').addEventListener('click', e => { e.preventDefault(); openLogin(); });
+        document.getElementById('mobile-open-login').addEventListener('click', e => { e.preventDefault(); openLogin(); });
+        closeBtn.addEventListener('click', closeLogin);
+        overlay.addEventListener('click', e => { if (e.target === overlay) closeLogin(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogin(); });
+
+        // Password toggle
+        passToggle.addEventListener('click', () => {
+            const show = passInput.type === 'password';
+            passInput.type = show ? 'text' : 'password';
+            passEye.textContent = show ? 'visibility' : 'visibility_off';
+        });
+
+        // Enter key support
+        [document.getElementById('login-username'), passInput].forEach(el => {
+            el.addEventListener('keydown', e => { if (e.key === 'Enter') submitBtn.click(); });
+        });
+
+        // ===== UPDATE NAV UI =====
+        function setLoggedIn(username) {
+            authButtons.style.display = 'none';
+            userInfoEl.style.display  = 'flex';
+            navUsernameLabel.textContent = username;
+            userAvatarEl.textContent     = username.charAt(0).toUpperCase();
+        }
+
+        function setLoggedOut() {
+            authButtons.style.display = 'flex';
+            userInfoEl.style.display  = 'none';
+        }
+
+        // ===== UPDATE WELCOME SECTION =====
+        function showWelcome(username) {
+            welcomeCard.innerHTML = `
+                <div class="welcome-emoji">👋</div>
+                <div class="welcome-title">Xush kelibsiz, ${username}!</div>
+                <div class="welcome-sub">Sensorika AI Akademiyasiga muvaffaqiyatli kirdingiz.</div>
+            `;
+        }
+
+        function showGuest() {
+            welcomeCard.innerHTML = `
+                <div class="welcome-emoji">🤖</div>
+                <div class="welcome-title">SENSORIKA</div>
+                <div class="welcome-sub">Sun'iy intellekt online akademiyasi.<br>Kirish tugmasini bosing.</div>
+            `;
+        }
+
+        // ===== LOGIN SUBMIT =====
+        submitBtn.addEventListener('click', () => {
+            const username = document.getElementById('login-username').value.trim();
+            const password = passInput.value.trim();
+            errorBox.classList.remove('show');
+
+            if (!username || !password) {
+                errorBox.querySelector('span + *') || null;
+                errorBox.classList.add('show');
+                return;
+            }
+
+            const found = Users.find(u => u.username === username && u.password === password);
+
+            if (found) {
+                localStorage.setItem('username', username);
+                localStorage.setItem('password', password);
+                closeLogin();
+                setLoggedIn(username);
+                showWelcome(username);
+            } else {
+                errorBox.classList.add('show');
+                passInput.value = '';
+                passInput.focus();
+            }
+        });
+
+        // ===== LOGOUT =====
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('username');
+            localStorage.removeItem('password');
+            setLoggedOut();
+            showGuest();
+        });
+
+        // ===== INIT: check saved session =====
+        (function initAuth() {
+            const savedUser = localStorage.getItem('username');
+            const savedPass = localStorage.getItem('password');
+            if (savedUser && savedPass) {
+                const valid = Users.find(u => u.username === savedUser && u.password === savedPass);
+                if (valid) {
+                    setLoggedIn(savedUser);
+                    showWelcome(savedUser);
+                    return;
+                }
+            }
+            setLoggedOut();
+            showGuest();
+        })();
+    </script>
+</body>
+</html>
